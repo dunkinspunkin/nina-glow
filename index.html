@@ -69,14 +69,20 @@
     }
 
     function parseHash() {
-      var h = (location.hash || "").replace(/^#/, "");
-      if (!h) return null;
-      var parts = h.split("&");
-      for (var i = 0; i < parts.length; i++) {
-        var kv = parts[i].split("=");
-        var k = decodeURIComponent(kv[0] || "");
-        var v = decodeURIComponent(kv.slice(1).join("=") || "");
-        if ((k === "gift" || k === "admin") && v) return { kind: k, token: v };
+      var sources = [
+        (location.hash || "").replace(/^#/, ""),
+        (location.search || "").replace(/^\?/, "")
+      ];
+      for (var s = 0; s < sources.length; s++) {
+        var h = sources[s];
+        if (!h) continue;
+        var parts = h.split("&");
+        for (var i = 0; i < parts.length; i++) {
+          var kv = parts[i].split("=");
+          var k = decodeURIComponent(kv[0] || "");
+          var v = decodeURIComponent(kv.slice(1).join("=") || "");
+          if ((k === "gift" || k === "admin") && v) return { kind: k, token: v };
+        }
       }
       return null;
     }
@@ -109,6 +115,11 @@
       document.close();
     }
 
+    var booting = false;
+    async function runBoot() {
+      if (booting) return;
+      booting = true;
+      try {
     var hashInfo = parseHash();
     var cached = readCache();
     var standalone = isStandaloneMode();
@@ -128,7 +139,7 @@
           return;
         }
         writeCache({ key: dataA.key, role: "admin", syncToken: dataA.syncToken || "", adminToken: hashInfo.token });
-        stripHash();
+        if (standalone) stripHash();
         await decryptAndBoot(dataA.key);
       } catch (err) {
         setMsg("Connection Needed", "Could not reach the unlock server. Check your internet and try again.", "");
@@ -186,6 +197,10 @@
 
     // Default: stay locked
     setMsg("Private Gift App", "This app is private. Open it using your personal gift link.", "");
+      } finally { booting = false; }
+    }
+    runBoot();
+    window.addEventListener("hashchange", function () { runBoot(); });
   })();
   </script>
 </body>
