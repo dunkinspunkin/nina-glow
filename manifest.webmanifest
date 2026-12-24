@@ -1,28 +1,28 @@
 {
-  "name": "Nina",
-  "short_name": "Nina",
-  "description": "A warm daily companion for mindful eating, hydration, gentle goals, and the shows you love.",
+  "name": "Ate Nina",
+  "short_name": "Ate Nina",
+  "description": "A warm daily companion for calm mental health moments, DIY arts, gentle goals, and the shows you love.",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FBF6EE",
-  "theme_color": "#FBF6EE",
+  "background_color": "#FFF7FA",
+  "theme_color": "#FFF7FA",
   "lang": "en",
   "icons": [
     {
-      "src": "./icon-192.png?v=20261224-2010",
+      "src": "./icon-192.png?v=20261225-0530",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png?v=20261224-2010",
+      "src": "./icon-512.png?v=20261225-0530",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png?v=20261224-2010",
+      "src": "./icon-512.png?v=20261225-0530",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

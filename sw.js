@@ -1,5 +1,5 @@
-// Service worker for "Nina": seamless auto-updates + Web Push notifications.
-const SW_VERSION = 'v20261225-051000';
+// Service worker for "Ate Nina": seamless auto-updates + Web Push notifications.
+const SW_VERSION = 'v20261225-053000';
 const CACHE_NAME = 'nina-glow-shell-' + SW_VERSION;
 const SHELL_ASSETS = [
   './',
@@ -62,7 +62,7 @@ self.addEventListener('push', (event) => {
       data = { body: event.data.text() };
     }
   }
-  const title = data.title || 'Nina';
+  const title = data.title || 'Ate Nina';
   const options = {
     body: data.body || '',
     icon: './icon-192.png',
