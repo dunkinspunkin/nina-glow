@@ -88,7 +88,27 @@
     }
 
     function stripHash() {
-      try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
+      try { history.replaceState(null, "", location.pathname); } catch (_) {}
+    }
+
+    // iOS Add to Home Screen keeps ?gift=... from the Safari address bar but drops #gift=...
+    // so in Safari the gift token stays visible as ?gift=...
+    function keepGiftInUrl(token) {
+      try { history.replaceState(null, "", location.pathname + "?gift=" + encodeURIComponent(token)); } catch (_) {}
+    }
+
+    function syncGiftUrl(token, standalone) {
+      if (standalone) stripHash();
+      else if (token) keepGiftInUrl(token);
+    }
+
+    function rememberGiftToken(token) {
+      if (!token) return;
+      var c = readCache();
+      if (!c || !c.key || c.role === "admin") return;
+      if (c.giftToken === token) return;
+      c.giftToken = token;
+      writeCache(c);
     }
 
     function readCache() {
@@ -139,7 +159,7 @@
           return;
         }
         writeCache({ key: dataA.key, role: "admin", syncToken: dataA.syncToken || "", adminToken: hashInfo.token });
-        if (standalone) stripHash();
+        stripHash();
         await decryptAndBoot(dataA.key);
       } catch (err) {
         setMsg("Connection Needed", "Could not reach the unlock server. Check your internet and try again.", "");
@@ -151,7 +171,8 @@
     if (hashInfo && hashInfo.kind === "gift") {
       // If this device already unlocked offline, reuse cached key without burning a slot!
       if (cached && cached.key && cached.role === "recipient") {
-        if (standalone) stripHash();
+        rememberGiftToken(hashInfo.token);
+        syncGiftUrl(hashInfo.token, standalone);
         try {
           await decryptAndBoot(cached.key);
           return;
@@ -175,9 +196,8 @@
           }
           return;
         }
-        writeCache({ key: dataG.key, role: "recipient", syncToken: dataG.syncToken || "" });
-        // CRITICAL for iOS Add to Home Screen: keep #gift=... in Safari URL so Add to Home Screen carries it into standalone PWA; strip it once in standalone!
-        if (standalone) stripHash();
+        writeCache({ key: dataG.key, role: "recipient", syncToken: dataG.syncToken || "", giftToken: hashInfo.token });
+        syncGiftUrl(hashInfo.token, standalone);
         await decryptAndBoot(dataG.key);
       } catch (err) {
         setMsg("Connection Needed", "Connect to the internet once to unlock your gift.", "");
@@ -188,6 +208,11 @@
     // Case 3: No hash - try cached offline key
     if (cached && cached.key) {
       try {
+        if (!standalone && cached.role === "recipient" && cached.giftToken) {
+          keepGiftInUrl(cached.giftToken);
+        } else if (standalone && (location.search || location.hash)) {
+          stripHash();
+        }
         await decryptAndBoot(cached.key);
         return;
       } catch (_) {
