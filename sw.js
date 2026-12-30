@@ -1,5 +1,5 @@
 // Service worker for "Ate Nina": seamless auto-updates + Web Push notifications.
-const SW_VERSION = 'v20261230-steps';
+const SW_VERSION = 'v20261230-icons';
 const CACHE_NAME = 'nina-glow-shell-' + SW_VERSION;
 const TAILWIND_CDN_URL = 'https://cdn.tailwindcss.com';
 const SHELL_ASSETS = [
